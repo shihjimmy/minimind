@@ -5,7 +5,7 @@
 | 檔案 | 內容 |
 |---|---|
 | `lecture.pdf` | 講義（原始檔 `lecture.tex`） |
-| `lab.ipynb` | 練習，可直接上傳到 Google Colab 執行，`# TODO` 處由你填寫 |
+| `lab.ipynb` | 練習，在 GitHub 上點最上面的「Open in Colab」按鈕就能在 Colab 執行，`# TODO` 處由你填寫 |
 | `solution.ipynb` | 解答，已執行過、附輸出 |
 
 建議流程：讀講義 → 跑「搭配教材」（若講義有列）→ 做 lab → 對 solution。所有 lab 都能在 CPU 上跑完（最長的約 2 分鐘）；用 Colab 時會自動下載本 repo。

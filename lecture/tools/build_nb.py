@@ -57,6 +57,18 @@ def render_md(lines):
     return "\n".join(l[2:] if l.startswith("# ") else l.lstrip("#") for l in lines).strip("\n")
 
 
+REPO = "shihjimmy/minimind"
+BRANCH = "master"
+
+
+def colab_cell(outdir, name):
+    """最上面的「Open in Colab」按鈕，連到 GitHub 上這份 notebook。"""
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    rel = os.path.relpath(os.path.join(os.path.abspath(outdir), name), root).replace(os.sep, "/")
+    url = f"https://colab.research.google.com/github/{REPO}/blob/{BRANCH}/{rel}"
+    return new_markdown_cell(f'<a href="{url}" target="_parent"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/></a>')
+
+
 def build(src, lab):
     nb = new_notebook()
     nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
@@ -76,6 +88,7 @@ if __name__ == "__main__":
     execute = "--execute" in sys.argv
     for name, lab in (("lab.ipynb", True), ("solution.ipynb", False)):
         nb = build(src, lab)
+        nb.cells.insert(0, colab_cell(outdir, name))
         if execute and not lab:
             from nbclient import NotebookClient
             NotebookClient(nb, timeout=1800, kernel_name="python3",
