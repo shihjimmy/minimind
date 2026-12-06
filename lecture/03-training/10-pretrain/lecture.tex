@@ -375,7 +375,7 @@ loss 也常換算成\textbf{困惑度}（perplexity）：$\mathrm{PPL}=e^{\text{
 \midrule
 資料 → token、padding、label $-100$ & \code{lm\_dataset.py} 40–58 & \code{PretrainDataset} \\
 學習率、batch、累積、裁剪、長度等設定 & 78–91 & 命令列參數的預設值 \\
-學習率排程 & 29–31；\code{trainer\_utils.py} 57–62 & 餘弦，最低 $0.1\eta$ \\
+學習率排程 & 29–31；\code{trainer\_utils.py} 57–63 & 餘弦，最低 $0.1\eta$ \\
 混合精度的格式選擇 & 113–115；\code{trainer\_utils.py} 47–53 & 不支援 bfloat16 時退回 float16 \\
 \code{autocast} & 116、33–36 & CPU 上不啟用 \\
 loss scaling & 131、38、41、44–45 & 只有 float16 時啟用 \\
@@ -386,7 +386,7 @@ DDP：初始化、切資料、梯度平均 & 103–105、130、147–148 & \\
 只在主進程印 log、存檔 & 59；\code{trainer\_utils.py} 36–43 & \\
 存檔與續訓 & 59–69、110、134–141 & \code{lm\_checkpoint} \\
 續訓：資料順序與跳過 & 151–161 & 固定種子 + \code{SkipBatchSampler} \\
-先寫暫存檔再改名 & \code{trainer\_utils.py} 98–100、126–128 & \code{os.replace} \\
+先寫暫存檔再改名 & \code{trainer\_utils.py} 99–101、127–129 & \code{os.replace} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -411,7 +411,7 @@ DDP：初始化、切資料、梯度平均 & 103–105、130、147–148 & \\
 \bottomrule
 \end{tabularx}
 \end{center}
-第 128 行的 \code{init\_model}（\code{trainer\_utils.py} 第 144 行起）在 \code{--from\_weight none}（預訓練的預設）時建立一個隨機初始化的模型（第 5 課：標準差 0.02）。
+第 128 行的 \code{init\_model}（\code{trainer\_utils.py} 第 145 行起）在 \code{--from\_weight none}（預訓練的預設）時建立一個隨機初始化的模型（第 5 課：標準差 0.02）。
 
 \subsection{混合精度（第 113–116、131 行）}
 \begin{minted}[linenos,xleftmargin=1.8em,numbersep=5pt,firstnumber=113]{python}
@@ -467,11 +467,11 @@ DDP：初始化、切資料、梯度平均 & 103–105、130、147–148 & \\
 \subsection{存檔與續訓（第 59–69、134–141、150–161 行）}
 \begin{itemize}
   \item 第 66 行：給推理用的權重轉成 16 位元存（\code{.half()}），檔案小一半。
-  \item 第 67 行：\code{lm\_checkpoint} 另外存一份完整的續訓檔：模型、optimizer（含 $m$、$v$）、scaler、epoch、step，以及當時的 GPU 數量。寫檔時先寫 \code{.tmp}、再 \code{os.replace}（\code{trainer\_utils.py} 第 98–100、126–128 行），就是第 7 節說的「先寫暫存檔再改名」。
+  \item 第 67 行：\code{lm\_checkpoint} 另外存一份完整的續訓檔：模型、optimizer（含 $m$、$v$）、scaler、epoch、step，以及當時的 GPU 數量。寫檔時先寫 \code{.tmp}、再 \code{os.replace}（\code{trainer\_utils.py} 第 99–101、127–129 行），就是第 7 節說的「先寫暫存檔再改名」。
   \item 第 136–141 行：續訓時恢復這三樣東西（第 7 節的表格）。
   \item 第 153 行：\code{setup\_seed(args.seed + epoch)} 之後 \code{torch.randperm}——每個 epoch 的打亂順序由種子唯一決定，重跑時一模一樣。
-  \item 第 154–155 行：\code{SkipBatchSampler}（\code{trainer\_utils.py} 第 160 行起）照這個順序切 batch，但前 \code{skip} 個直接丟掉。
-  \item （選讀）多卡時資料順序改由 \code{DistributedSampler} 搭配第 152 行的 \code{set\_epoch}（讓每個 epoch 的打亂方式不同）決定；續訓時卡數不同，\code{trainer\_utils.py} 第 134–138 行會依比例換算 step，但資料分配會改變，只能近似接上。
+  \item 第 154–155 行：\code{SkipBatchSampler}（\code{trainer\_utils.py} 第 161 行起）照這個順序切 batch，但前 \code{skip} 個直接丟掉。
+  \item （選讀）多卡時資料順序改由 \code{DistributedSampler} 搭配第 152 行的 \code{set\_epoch}（讓每個 epoch 的打亂方式不同）決定；續訓時卡數不同，\code{trainer\_utils.py} 第 135–139 行會依比例換算 step，但資料分配會改變，只能近似接上。
 \end{itemize}
 
 \section{實作}

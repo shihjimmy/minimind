@@ -356,8 +356,8 @@ PPO 的多輪更新、裁剪、價值 loss & \code{train\_ppo.py} 156–216 & \\
 \begin{itemize}
   \item 第 48 行：回答長度在 20–800 字之間 $+0.5$，否則 $-0.5$。
   \item 第 49–53 行：有思考過程時，思考長度在 20–300 字之間 $+1$、否則 $-0.5$；剛好一個 \code{</think>} $+0.25$、否則 $-0.25$。之後只拿思考\textbf{之後}的回答去給獎勵模型評分。
-  \item 第 54 行：重複懲罰 \code{rep\_penalty}（\code{trainer\_utils.py} 第 238 行）：計算 3 個字一組（3-gram）的重複比例，最多扣 0.5——防止模型用重複刷長度（7.2 節的 reward hacking）。
-  \item 第 56–60 行：獎勵模型（預設 InternLM2-1.8B-Reward，第 219 行）的分數，\code{trainer\_utils.py} 第 204 行把它限制在 $[-3,3]$。
+  \item 第 54 行：重複懲罰 \code{rep\_penalty}（\code{trainer\_utils.py} 第 239 行）：計算 3 個字一組（3-gram）的重複比例，最多扣 0.5——防止模型用重複刷長度（7.2 節的 reward hacking）。
+  \item 第 56–60 行：獎勵模型（預設 InternLM2-1.8B-Reward，第 219 行）的分數，\code{trainer\_utils.py} 第 205 行把它限制在 $[-3,3]$。
 \end{itemize}
 
 \subsection{PPO（\code{train\_ppo.py}）}

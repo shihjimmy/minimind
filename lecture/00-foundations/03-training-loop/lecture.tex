@@ -324,7 +324,7 @@ for epoch in range(num_epochs):            # 整份資料跑幾遍
 torch.save(model.state_dict(), "ckpt.pth")              # 存
 model.load_state_dict(torch.load("ckpt.pth"))            # 讀（模型結構要一樣）
 \end{minted}
-MiniMind 第 65–66 行存檔時順便把每個 tensor 轉成 \code{half()}（16 bit）並搬回 CPU，檔案小一半。讀檔在 \code{trainer/trainer\_utils.py} 第 151–152 行：先建一個同樣結構、隨機初始化的模型（第 146 行），再 \code{load\_state\_dict} 把數字填進去。所謂「下載預訓練權重」，下載的就是這份字典。
+MiniMind 第 65–66 行存檔時順便把每個 tensor 轉成 \code{half()}（16 bit）並搬回 CPU，檔案小一半。讀檔在 \code{trainer/trainer\_utils.py} 第 152–153 行：先建一個同樣結構、隨機初始化的模型（第 147 行），再 \code{load\_state\_dict} 把數字填進去。所謂「下載預訓練權重」，下載的就是這份字典。
 
 \section{小結}
 \begin{itemize}

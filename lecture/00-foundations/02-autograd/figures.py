@@ -33,18 +33,18 @@ axes[0].set_ylabel("loss L(w)")
 fig.tight_layout()
 fig.savefig("fig/lr.pdf")
 
-# 2. MiniMind 的學習率排程 get_lr（trainer/trainer_utils.py 第 57–62 行）
+# 2. MiniMind 的學習率排程 get_lr（trainer/trainer_utils.py 第 57–63 行；步數從 1 開始）
 def get_lr(step, total, lr, warmup_ratio=0.0):
     warmup = max(1, int(warmup_ratio * total)) if warmup_ratio > 0 else 0
-    if step < warmup:
-        return lr * (step + 1) / warmup
+    if warmup > 0 and step <= warmup:
+        return lr * step / warmup
     angle = math.pi * (step - warmup) / max(1, total - warmup)
     return lr * (0.1 + 0.45 * (1 + math.cos(angle)))
 
 fig, ax = plt.subplots(figsize=(6.2, 2.5))
 total = 1000
-ax.plot(range(total), [get_lr(s, total, 5e-4) for s in range(total)], color=BLUE, label="warmup_ratio=0（預設）")
-ax.plot(range(total), [get_lr(s, total, 5e-4, 0.1) for s in range(total)], color=ORANGE, ls="--", label="warmup_ratio=0.1")
+ax.plot(range(1, total + 1), [get_lr(s, total, 5e-4) for s in range(1, total + 1)], color=BLUE, label="warmup_ratio=0（預設）")
+ax.plot(range(1, total + 1), [get_lr(s, total, 5e-4, 0.1) for s in range(1, total + 1)], color=ORANGE, ls="--", label="warmup_ratio=0.1")
 ax.set_xlabel("訓練步數（step）")
 ax.set_ylabel("學習率")
 ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0))

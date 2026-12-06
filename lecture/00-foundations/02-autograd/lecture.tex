@@ -248,17 +248,20 @@ def generate(self, inputs=None, ...):
 \section{MiniMind 訓練迴圈裡的另外兩個設計}
 
 \subsection{學習率排程}
-MiniMind 不是用固定的學習率，而是每一步都重新算（\code{train\_pretrain.py} 第 29–31 行呼叫 \code{get\_lr}）。\code{trainer/trainer\_utils.py} 第 57–62 行：
+MiniMind 不是用固定的學習率，而是每一步都重新算（\code{train\_pretrain.py} 第 29–31 行呼叫 \code{get\_lr}）。\code{trainer/trainer\_utils.py} 第 57–63 行：
 \begin{minted}[linenos,xleftmargin=1.8em,numbersep=5pt,firstnumber=57]{python}
 def get_lr(current_step, total_steps, lr, warmup_ratio=0.0):
     warmup = max(1, int(warmup_ratio * total_steps)) if warmup_ratio > 0 else 0
-    if current_step < warmup:
-        return lr * (current_step + 1) / warmup
+    # Training loops pass one-based steps; step 0 is before the first update.
+    if warmup > 0 and current_step <= warmup:
+        return lr * current_step / warmup
     angle = math.pi * (current_step - warmup) / max(1, total_steps - warmup)
     return lr * (0.1 + 0.45 * (1 + math.cos(angle)))
 \end{minted}
 \begin{center}\includegraphics[width=0.8\linewidth]{fig/lr_schedule.pdf}\end{center}
 前期用大步伐快速接近好的區域，後期用小步伐精細調整，從 $\eta$ 沿餘弦曲線降到 $0.1\eta$。可選的 warmup 則是一開始先從很小的學習率慢慢升上來，避免剛初始化時梯度很亂、一步跨太遠。
+
+注意步數從 1 開始數：訓練迴圈用 \code{enumerate(loader, start=start\_step + 1)}（\code{train\_pretrain.py} 第 26 行），所以第一次更新就是第 1 步。設 warmup 有 $W$ 步，第 $t$ 步（$1\le t\le W$）的學習率是 $\eta\cdot t/W$：第 1 步是 $\eta/W$，第 $W$ 步剛好升到 $\eta$，之後才進入餘弦下降。
 
 \subsection{梯度裁剪}
 第 42 行：
@@ -294,7 +297,7 @@ torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)   # grad_clip
 本課的概念 & 行號 & 出現在哪裡 \\
 \midrule
 學習率 $\eta$ & \code{train\_pretrain.py} 80 & 預設 $5\times10^{-4}$ \\
-學習率排程（含 warmup） & 29–31；\code{trainer\_utils.py} 57–62 & \code{get\_lr} \\
+學習率排程（含 warmup） & 26、29–31；\code{trainer\_utils.py} 57–63 & \code{get\_lr} \\
 backward（反向傳播） & 38 & \code{scaler.scale(loss).backward()} \\
 梯度累積 & 36、40、47 & 除以 8、每 8 步更新、更新後才歸零 \\
 梯度裁剪 & 42 & \code{clip\_grad\_norm\_(..., 1.0)} \\
